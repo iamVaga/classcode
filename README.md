@@ -12,6 +12,8 @@ A Next.js / React / TypeScript classroom workspace. This is the first implementa
 
 Node 22.17+ recommended. Run `npm install`, `npm run dev`, and open http://localhost:3000. `npm run build`, `npm run typecheck`, `npm run lint`, and `npm test` validate the source. Dependencies are pinned in package-lock.json.
 
+To review compiler themes locally or in a preview, open the workspace, then open a Python project. Use the editor theme button for light and dark, and turn on High contrast in Reading & comfort. Try selecting code, switching file and output tabs, and pressing Escape then Tab from the code editor. `npm run audit:editor-contrast` checks compiler colors during builds and in CI.
+
 Without credentials the app explicitly runs locally. Projects, notes, and avatar choices are stored in this browser. Sample student cards are labeled illustrative. There is no fake shared classroom backend. Export projects before clearing browser data. Local storage is not a backup.
 
 ## Cloud setup

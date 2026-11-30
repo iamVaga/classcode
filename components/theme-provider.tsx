@@ -4,7 +4,11 @@ import {createContext, useContext, useLayoutEffect, useState, type ReactNode} fr
 
 type Theme = 'light' | 'dark';
 const storageKey = 'classcode-theme';
-const ThemeContext = createContext({theme: 'dark' as Theme, toggleTheme: () => {}});
+const ThemeContext = createContext<{theme: Theme; toggleTheme: () => void; chooseTheme: (next: Theme) => void}>({
+  theme: 'dark',
+  toggleTheme: () => {},
+  chooseTheme: () => {},
+});
 
 export function useTheme() {
   return useContext(ThemeContext);
@@ -31,11 +35,14 @@ export default function ThemeProvider({children}: {children: ReactNode}) {
     return () => window.removeEventListener('storage', syncTheme);
   }, []);
 
-  function toggleTheme() {
-    const next = theme === 'dark' ? 'light' : 'dark';
+  function chooseTheme(next: Theme) {
     applyTheme(next);
     try { localStorage.setItem(storageKey, next); } catch {}
   }
 
-  return <ThemeContext.Provider value={{theme, toggleTheme}}>{children}</ThemeContext.Provider>;
+  function toggleTheme() {
+    chooseTheme(theme === 'dark' ? 'light' : 'dark');
+  }
+
+  return <ThemeContext.Provider value={{theme, toggleTheme, chooseTheme}}>{children}</ThemeContext.Provider>;
 }

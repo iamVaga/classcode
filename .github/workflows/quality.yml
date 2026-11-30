@@ -16,6 +16,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Check compiler theme contrast
+        run: npm run audit:editor-contrast
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
@@ -37,4 +39,10 @@ jobs:
         with:
           name: classcode-lighthouse-report
           path: artifacts/lighthouse-mobile.json
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compiler-theme-screenshots
+          path: test-results/editor-appearance*/**/*.png
           if-no-files-found: ignore

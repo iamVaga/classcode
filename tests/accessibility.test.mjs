@@ -6,7 +6,7 @@ test('reading preferences offer age bands, readable type, contrast, and spoken h
  const menu=file('../components/accessibility-menu.tsx');
  for(const phrase of ['Junior · ages 10–12','Teen · ages 13–18','Adult · teacher','Reading-friendly type','High contrast','Read hints aloud','classcode-accessibility'])assert.ok(menu.includes(phrase));
  assert.match(file('../components/workspace-home.tsx'),/<AccessibilityMenu\s*\/>/);
- assert.match(file('../components/ide.tsx'),/<AccessibilityMenu\s*\/>/);
+ assert.match(file('../components/ide.tsx'),/<AccessibilityMenu\s+editor=\{/);
 });
 test('editor code size starts at 20px, remains adjustable, and is remembered',()=>{
  const ide=file('../components/ide.tsx');
