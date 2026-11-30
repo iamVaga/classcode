@@ -1,0 +1,142 @@
+/* Use literal hex values here so the build can audit the same tokens the browser uses. */
+.spacious-ide[data-editor-theme="light"] {
+  color-scheme: light;
+  --cc-workspace: #FCF6E8;
+  --cc-panel: #FFFFFF;
+  --cc-canvas: #FFFFFF;
+  --cc-chrome: #EEE8FF;
+  --cc-toolbar: #FFF1C3;
+  --cc-ink: #1E2A4A;
+  --cc-muted: #485674;
+  --cc-edge: #1E2A4A;
+  --cc-focus: #6041DA;
+  --cc-focus-gap: #FFFFFF;
+  --cc-selected: #1E2A4A;
+  --cc-on-selected: #FFFFFF;
+  --cc-accent: #6C4DF6;
+  --cc-on-accent: #FFFFFF;
+  --cc-hover: #F1ECFF;
+  --cc-disabled: #52617F;
+  --cc-warm: #FFC93C;
+  --cc-mint: #7EE0C3;
+  --cc-decor-ink: #1E2A4A;
+  --cc-ready-fill: #E3F3EE;
+  --cc-tip-fill: #FCE7DF;
+  --cc-stop-fill: #FFE1D9;
+  --cc-stop-ink: #873029;
+  --cc-success: #00604A;
+  --cc-warning: #754403;
+  --cc-error: #B42323;
+  --cc-error-fill: #F8E4E1;
+  --cc-current-line: #F1ECFF;
+  --cc-selection: #1E2A4A;
+  --cc-on-selection: #FFFFFF;
+  --cc-line-number: #55607F;
+  --cc-keyword: #B0124F;
+  --cc-string: #8A4200;
+  --cc-function: #0B6075;
+  --cc-number: #4B2FD6;
+  --cc-comment: #55607F;
+  --cc-scrim: #141320A6;
+  --cc-dialog-keyline: #FFFFFF;
+}
+
+.spacious-ide[data-editor-theme="dark"] {
+  color-scheme: dark;
+  --cc-workspace: #11172F;
+  --cc-panel: #1C2744;
+  --cc-canvas: #0D1226;
+  --cc-chrome: #29264E;
+  --cc-toolbar: #40361C;
+  --cc-ink: #F4F1FF;
+  --cc-muted: #BCC9EB;
+  --cc-edge: #A592FF;
+  --cc-focus: #B7A8FF;
+  --cc-focus-gap: #0D1226;
+  --cc-selected: #A592FF;
+  --cc-on-selected: #0D1226;
+  --cc-accent: #A592FF;
+  --cc-on-accent: #0D1226;
+  --cc-hover: #342B60;
+  --cc-disabled: #B2B9D3;
+  --cc-warm: #FFC93C;
+  --cc-mint: #7EE0C3;
+  --cc-decor-ink: #1E2A4A;
+  --cc-ready-fill: #173B39;
+  --cc-tip-fill: #43283A;
+  --cc-stop-fill: #493039;
+  --cc-stop-ink: #FFD5CF;
+  --cc-success: #89EBD1;
+  --cc-warning: #FFDB76;
+  --cc-error: #FF8A80;
+  --cc-error-fill: #2D1931;
+  --cc-current-line: #1B2347;
+  --cc-selection: #6D5ED0;
+  --cc-on-selection: #FFFFFF;
+  --cc-line-number: #8D99C7;
+  --cc-keyword: #FF9DB1;
+  --cc-string: #FFD166;
+  --cc-function: #7BE0F5;
+  --cc-number: #B7A8FF;
+  --cc-comment: #A9B4DC;
+  --cc-scrim: #080B16A6;
+  --cc-dialog-keyline: #A592FF;
+}
+
+.spacious-ide[data-editor-theme="high"] {
+  color-scheme: dark;
+  --cc-workspace: #000000;
+  --cc-panel: #000000;
+  --cc-canvas: #000000;
+  --cc-chrome: #000000;
+  --cc-toolbar: #000000;
+  --cc-ink: #FFFFFF;
+  --cc-muted: #FFFFFF;
+  --cc-edge: #FFFFFF;
+  --cc-focus: #FFFFFF;
+  --cc-focus-gap: #000000;
+  --cc-selected: #FFFFFF;
+  --cc-on-selected: #000000;
+  --cc-accent: #FFFFFF;
+  --cc-on-accent: #000000;
+  --cc-hover: #000000;
+  --cc-disabled: #FFFFFF;
+  --cc-warm: #FFFFFF;
+  --cc-mint: #FFFFFF;
+  --cc-decor-ink: #000000;
+  --cc-ready-fill: #000000;
+  --cc-tip-fill: #000000;
+  --cc-stop-fill: #000000;
+  --cc-stop-ink: #FFFFFF;
+  --cc-success: #FFFFFF;
+  --cc-warning: #FFFFFF;
+  --cc-error: #FFFFFF;
+  --cc-error-fill: #000000;
+  --cc-current-line: #000000;
+  --cc-selection: #FFFFFF;
+  --cc-on-selection: #000000;
+  --cc-line-number: #FFFFFF;
+  --cc-keyword: #FFFFFF;
+  --cc-string: #FFFFFF;
+  --cc-function: #FFFFFF;
+  --cc-number: #FFFFFF;
+  --cc-comment: #FFFFFF;
+  --cc-scrim: #000000B3;
+  --cc-dialog-keyline: #FFFFFF;
+}
+
+.spacious-ide[data-editor-theme="light"][data-editor-syntax="accessible"] {
+  --cc-keyword: #3147A1;
+  --cc-string: #774300;
+  --cc-function: #005964;
+  --cc-number: #4F348F;
+  --cc-comment: #4D5865;
+}
+
+.spacious-ide[data-editor-theme="dark"][data-editor-syntax="accessible"] {
+  --cc-keyword: #B5C8FF;
+  --cc-string: #FFE09C;
+  --cc-function: #9BE0F4;
+  --cc-number: #E5B3F7;
+  --cc-comment: #BCC9EB;
+}

@@ -12,6 +12,8 @@ import './design-tokens.css';
 import './design-system.css';
 import '@/components/landing.css';
 import './reference-redesign.css';
+import './editor-tokens.css';
+import './editor-theme.css';
 import ConnectionProvider from '@/components/connection-provider';
 import ThemeProvider from '@/components/theme-provider';
 import {connection} from 'next/server';

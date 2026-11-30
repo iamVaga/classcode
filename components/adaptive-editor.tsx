@@ -1,10 +1,12 @@
 'use client';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import CodePreview from './code-preview';
 import dynamic from 'next/dynamic';
-import type {EditorProps} from '@monaco-editor/react';
+import type {EditorProps,Monaco as MonacoInstance} from '@monaco-editor/react';
 import {monacoAssetBase} from '@/lib/monaco-assets.mjs';
 import {useConnection} from './connection-provider';
+import type {EditorTheme} from '@/lib/use-editor-appearance';
+import {defineEditorTheme} from '@/lib/editor-monaco-theme';
 const Monaco=dynamic(async()=>{
  const {default:Editor,loader}=await import('@monaco-editor/react');
  loader.config({paths:{vs:monacoAssetBase}});
@@ -35,16 +37,31 @@ function matchingBrackets(source:string,caret:number){
  return [];
 }
 
-export default function AdaptiveEditor({errorLine,...props}:EditorProps & {errorLine?:number|null}){
+export default function AdaptiveEditor({errorLine,editorTheme,accessibleSyntax,onEscapeTab,...props}:EditorProps & {
+ errorLine?:number|null;
+ editorTheme:EditorTheme;
+ accessibleSyntax:boolean;
+ onEscapeTab:(backwards:boolean)=>void;
+}){
  const {conserve,online,ready}=useConnection();const [fallback,setFallback]=useState(false),[loaded,setLoaded]=useState(false),[attempt,setAttempt]=useState(0);const text=useRef<HTMLTextAreaElement>(null),paint=useRef<HTMLPreElement>(null);
  const [activeLine,setActiveLine]=useState(1);
+ const [selected,setSelected]=useState<readonly [number,number]>([0,0]);
  const [scrollTop,setScrollTop]=useState(0);
  const [scrollLeft,setScrollLeft]=useState(0);
  const [caret,setCaret]=useState(0);
+ const engine=useRef<MonacoInstance|null>(null);
+ const editorHost=useRef<HTMLDivElement>(null);
+ const escapeTab=useRef(false);
+ const themeName=`classcode-${editorTheme}-${accessibleSyntax?'accessible':'standard'}`;
  const decorations=useRef<ReturnType<Parameters<NonNullable<EditorProps['onMount']>>[0]['createDecorationsCollection']>|null>(null);
  useEffect(()=>{
-  decorations.current?.set(errorLine?[{range:{startLineNumber:errorLine,endLineNumber:errorLine,startColumn:1,endColumn:1},options:{isWholeLine:true,className:'editor-error-line'}}]:[]);
+  decorations.current?.set(errorLine?[{range:{startLineNumber:errorLine,endLineNumber:errorLine,startColumn:1,endColumn:1},options:{isWholeLine:true,className:'editor-error-line',linesDecorationsClassName:'compiler-monaco-error'}}]:[]);
  },[errorLine,loaded,props.path]);
+ useLayoutEffect(()=>{
+  if(!engine.current||!editorHost.current)return;
+  defineEditorTheme(engine.current,editorHost.current,themeName,editorTheme,accessibleSyntax);
+  engine.current.editor.setTheme(themeName);
+ },[themeName,editorTheme,accessibleSyntax]);
  function updateText(value:string){props.onChange?.(value,{} as Parameters<NonNullable<EditorProps['onChange']>>[1])}
  const [quick,setQuick]=useState<{from:number;items:typeof lightweightSuggestions.python}>();
  const editorLanguage=String(props.language||'python');
@@ -56,30 +73,36 @@ export default function AdaptiveEditor({errorLine,...props}:EditorProps & {error
  if(!ready||conserve||!online||fallback){
   const value=props.value||'';
   const size=props.options?.fontSize||16;
+  const lineHeight=props.options?.lineHeight||Math.round(size*1.6);
+  const codeStyle={fontSize:size,lineHeight:`${lineHeight}px`,letterSpacing:props.options?.letterSpacing??0};
   const lines=value.split('\n');
   const placeholder=editorLanguage==='python'?'# Type your code here':'Type your code here';
   return <div className="light-editor">
    {fallback&&!conserve&&online&&<div className="light-editor-notice"><button onClick={()=>{setFallback(false);setLoaded(false);setAttempt(v=>v+1)}}>Retry full editor</button></div>}
-   <div className="light-editor-row" style={{fontSize:size,lineHeight:1.65}}>
-    <div className="light-line-gutter" aria-label="Line numbers"><div style={{transform:`translateY(-${scrollTop}px)`}}>{lines.map((_,i)=><div key={i} className={errorLine===i+1?'error-line':activeLine===i+1?'current-line':''}>{i+1}</div>)}</div></div>
+   <div className="light-editor-row" style={codeStyle}>
+    <div className="light-line-gutter" aria-label="Line numbers"><div style={{transform:`translateY(-${scrollTop}px)`}}>{lines.map((_,i)=><div key={i} className={errorLine===i+1?'error-line':activeLine===i+1?'current-line':''} aria-label={errorLine===i+1?`Line ${i+1}, error`:undefined}>{errorLine===i+1&&<span aria-hidden="true"/>}{i+1}</div>)}</div></div>
     <div className={'light-editor-surface '+(colored?'has-highlight':'')}>
-     <div className="light-line-stripe" aria-hidden="true" style={{top:18+(activeLine-1)*size*1.65-scrollTop,height:size*1.65}}/>
-     {errorLine&&errorLine<=lines.length?<div className="light-line-stripe error-line" aria-hidden="true" style={{top:18+(errorLine-1)*size*1.65-scrollTop,height:size*1.65}}/>:null}
+     <div className="light-line-stripe" aria-hidden="true" style={{top:18+(activeLine-1)*lineHeight-scrollTop,height:lineHeight}}/>
+     {errorLine&&errorLine<=lines.length?<div className="light-line-stripe error-line" aria-hidden="true" style={{top:18+(errorLine-1)*lineHeight-scrollTop,height:lineHeight}}/>:null}
      {matchingBrackets(value,caret).map(index=>{
       const before=value.slice(0,index).split('\n');
       const column=Array.from(before.at(-1)||'').reduce((count,character)=>count+(character==='\t'?4-count%4:1),0);
-      return <span key={index} aria-hidden="true" className="light-bracket-match" style={{top:18+(before.length-1)*size*1.65-scrollTop,left:`calc(12px + ${column}ch - ${scrollLeft}px)`,height:size*1.65}}/>;
+      return <span key={index} aria-hidden="true" className="light-bracket-match" style={{top:18+(before.length-1)*lineHeight-scrollTop,left:`calc(12px + ${column}ch - ${scrollLeft}px)`,height:lineHeight}}/>;
      })}
-     {colored&&<pre ref={paint} aria-hidden="true" style={{fontSize:size,lineHeight:1.65}}><CodePreview code={value+'\n'}/></pre>}
-     <textarea ref={text} wrap="off" aria-label="Code editor" placeholder={placeholder} readOnly={props.options?.readOnly} spellCheck={false} autoCapitalize="off" autoCorrect="off" value={value} style={{fontSize:size,lineHeight:1.65}}
-      onSelect={e=>{setCaret(e.currentTarget.selectionStart);setActiveLine(e.currentTarget.value.slice(0,e.currentTarget.selectionStart).split('\n').length)}}
+     {colored&&<pre ref={paint} aria-hidden="true" style={codeStyle}><CodePreview code={value+'\n'} selection={selected}/></pre>}
+     <textarea ref={text} wrap="off" aria-label="Code editor" aria-describedby="compiler-tab-help" placeholder={placeholder} readOnly={props.options?.readOnly} spellCheck={false} autoCapitalize="off" autoCorrect="off" value={value} style={codeStyle}
+      onSelect={e=>{const {selectionStart,selectionEnd}=e.currentTarget;setSelected([selectionStart,selectionEnd]);setCaret(selectionStart);setActiveLine(e.currentTarget.value.slice(0,selectionStart).split('\n').length)}}
+      onBlur={()=>{escapeTab.current=false}}
       onScroll={e=>{setScrollTop(e.currentTarget.scrollTop);setScrollLeft(e.currentTarget.scrollLeft);if(paint.current){paint.current.scrollTop=e.currentTarget.scrollTop;paint.current.scrollLeft=e.currentTarget.scrollLeft}}}
       onChange={e=>{updateText(e.target.value);suggest(e.target.value,e.target.selectionStart)}}
       onKeyDown={e=>{
-       if(e.ctrlKey||e.metaKey||e.altKey||e.currentTarget.readOnly)return;
+       if(e.ctrlKey||e.metaKey||e.altKey)return;
+       if(e.key==='Escape'){setQuick(undefined);escapeTab.current=true;return}
+       if(e.key==='Tab'&&escapeTab.current){escapeTab.current=false;return}
+       if(e.key!=='Shift')escapeTab.current=false;
+       if(e.currentTarget.readOnly)return;
        if(e.key==='ArrowDown'&&quick){e.preventDefault();e.currentTarget.parentElement?.querySelector<HTMLButtonElement>('.light-suggestions button')?.focus();return}
        if(e.key==='Tab'&&quick?.items[0]){e.preventDefault();acceptSuggestion(quick.items[0]);return}
-       if(e.key==='Escape')setQuick(undefined);
        const input=e.currentTarget,start=input.selectionStart,end=input.selectionEnd;
        const pair=bracketPairs;
        let insert:string;
@@ -107,34 +130,32 @@ export default function AdaptiveEditor({errorLine,...props}:EditorProps & {error
   cpp:[['main function','int main() {\n    $0\n    return 0;\n}','Start a C++ program'],['cout','std::cout << $1 << "\\n";','Print text or a value'],['for loop','for (int ${1:i} = 0; ${1:i} < ${2:5}; ${1:i}++) {\n    $0\n}','Repeat an action'],['if statement','if (${1:condition}) {\n    $0\n}','Check a condition'],['function','${1:void} ${2:name}(${3}) {\n    $0\n}','Create a reusable function'],['vector','std::vector<${1:int}> ${2:items};','Create a flexible list'],['string','std::string ${1:name} = "$2";','Create text']].map(([label,insertText,documentation])=>({label,insertText,documentation})),
   c:[['main function','int main(void) {\n    $0\n    return 0;\n}','Start a C program'],['printf','printf("$1\\n");','Print text'],['scanf','scanf("%d", &${1:number});','Read a number'],['for loop','for (int ${1:i} = 0; ${1:i} < ${2:5}; ${1:i}++) {\n    $0\n}','Repeat an action'],['if statement','if (${1:condition}) {\n    $0\n}','Check a condition'],['function','${1:void} ${2:name}(${3}) {\n    $0\n}','Create a reusable function'],['array','int ${1:numbers}[${2:5}] = {$3};','Create a fixed-size list']].map(([label,insertText,documentation])=>({label,insertText,documentation}))
  };
- return <Monaco {...props} options={{...props.options,placeholder:editorLanguage==='python'?'# Type your code here':'Type your code here'}} theme={props.theme==='vs-dark'?'classcode-night':'classcode-day'} beforeMount={monaco=>{
-  for (const dark of [false, true]) {
-   monaco.editor.defineTheme(dark ? 'classcode-night' : 'classcode-day', {
-    base: dark ? 'vs-dark' : 'vs',
-    inherit: true,
-    rules: [
-     {token: 'keyword', foreground: dark ? 'FF9DB4' : '086467'},
-     {token: 'string', foreground: dark ? 'FFD667' : '9E3B26'},
-     {token: 'number', foreground: dark ? 'C4B4FF' : '754900'},
-     {token: 'comment', foreground: dark ? 'B2BDDF' : '4E5870'},
-     {token: 'type', foreground: dark ? 'F5F3FF' : '172342'},
-     {token: 'function', foreground: dark ? '8AE0EF' : '164F84'},
-     {token: 'tag', foreground: dark ? 'A7CBFF' : '244F87'},
-     {token: 'attribute.name', foreground: dark ? 'D8E0F9' : '33476D'},
-    ],
-    colors: {
-     'editor.background': dark ? '#1C2744' : '#FFFEFD',
-     'editor.foreground': dark ? '#F5F3FF' : '#172342',
-     'editorLineNumber.foreground': dark ? '#B2BDDF' : '#4E5870',
-     'editor.lineHighlightBackground': dark ? '#273454' : '#F3F0EA',
-     'editorCursor.foreground': dark ? '#89DCD8' : '#086467',
-     'editor.selectionBackground': dark ? '#3D4D79' : '#D0E9E7',
-    },
-   });
-  }
+ return <div className="compiler-monaco" ref={editorHost} onKeyDownCapture={event=>{
+  if(event.key==='Escape'){escapeTab.current=true;return}
+  if(event.key==='Tab'&&escapeTab.current){
+   escapeTab.current=false;
+   event.preventDefault();
+   event.stopPropagation();
+   onEscapeTab(event.shiftKey);
+  }else if(event.key!=='Shift'){escapeTab.current=false}
+ }} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))escapeTab.current=false}}>
+ <Monaco {...props} options={{...props.options,ariaLabel:'Code editor. Press Escape then Tab to leave.',placeholder:editorLanguage==='python'?'# Type your code here':'Type your code here'}} theme={themeName} beforeMount={monaco=>{
+  engine.current=monaco;
+  if(editorHost.current)defineEditorTheme(monaco,editorHost.current,themeName,editorTheme,accessibleSyntax);
   for(const language of ['python','java','cpp','c'])monaco.languages.registerCompletionItemProvider(language,{triggerCharacters:['.','('],provideCompletionItems:()=>{const base=completions[language]||[],extra=language==='python'?lightweightSuggestions.python.filter(item=>!base.some(current=>current.label===item.label)).map(item=>({...item,documentation:item.detail})):[];return{suggestions:[...base,...extra].map(item=>({...item,kind:monaco.languages.CompletionItemKind.Function,insertTextRules:monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet}))}}});
   props.beforeMount?.(monaco)
- }} key={attempt} onMount={(editor,monaco)=>{decorations.current=editor.createDecorationsCollection();setLoaded(true);props.onMount?.(editor,monaco)}} loading={<div className="editor-loading"><span className="loading-orbit"/><strong>Opening your editor…</strong><small>On a slow connection, a lightweight editor will appear automatically.</small><button onClick={()=>setFallback(true)}>Start typing now</button></div>}/>;
+ }} key={attempt} onMount={(editor,monaco)=>{
+  decorations.current=editor.createDecorationsCollection();
+  const current=editor.createDecorationsCollection();
+  function mark(line:number){
+   current.set([{range:new monaco.Range(line,1,line,1),options:{linesDecorationsClassName:'compiler-monaco-current'}}]);
+  }
+  mark(editor.getPosition()?.lineNumber??1);
+  editor.onDidChangeCursorPosition(event=>mark(event.position.lineNumber));
+  setLoaded(true);
+  props.onMount?.(editor,monaco);
+ }} loading={<div className="editor-loading"><span className="loading-orbit"/><strong>Opening your editor…</strong><small>On a slow connection, a lightweight editor will appear automatically.</small><button onClick={()=>setFallback(true)}>Start typing now</button></div>}/>
+ </div>;
 }
 
 

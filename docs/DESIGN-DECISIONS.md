@@ -32,3 +32,10 @@ The interface uses a warm paper foundation, quiet surfaces, deep teal actions, a
 ## Current limits
 
 This pass reshapes the existing app without replacing its established account, project, classroom, or live-session data flows. The style guide is a product route intended for review and is marked `noindex`. Performance and accessibility targets require measurement against the deployed environment and real student devices; a local pass cannot guarantee Lighthouse scores for every network and device.
+
+## Compiler appearance
+
+- The compiler uses its own scoped tokens from `app/editor-tokens.css`. Monaco resolves those same values at mount and when themes change, so switching editing modes preserves the palette.
+- Selected tabs combine a contrasted fill with a checkmark and bold text. The active code line has a gutter marker, and the error line has a dashed marker. Console status combines an icon and a word.
+- Light and dark follow the system until a theme is chosen. High contrast follows the system unless overridden, with system forced colors taking precedence. Font size and existing reading options use their established browser preferences. Line spacing and the alternative syntax palette are held for the open workspace.
+- The prebuild and CI contrast audit checks the token pairings for every palette. Browser tests check applied colors, selection cues, keyboard access and responsive layout because a token can pass while another style overrides it.

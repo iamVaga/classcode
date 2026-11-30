@@ -1,0 +1,97 @@
+import type {Monaco} from '@monaco-editor/react';
+import type {EditorTheme} from './use-editor-appearance';
+
+export function defineEditorTheme(monaco: Monaco, surface: HTMLElement, name: string, theme: EditorTheme, accessible: boolean) {
+  const tokens = getComputedStyle(surface);
+  const color = (role: string) => {
+    const value = tokens.getPropertyValue(`--cc-${role}`).trim();
+    // The production CSS optimizer may shorten hex values, which Monaco's token rules reject.
+    return /^#[a-f\d]{3}$/i.test(value) ? value.replace(/[a-f\d]/gi, digit => digit.repeat(2)) : value;
+  };
+  const rule = (token: string, role: string, fontStyle?: string) => ({
+    token,
+    foreground: color(role).slice(1),
+    ...(fontStyle ? {fontStyle} : {}),
+  });
+
+  monaco.editor.defineTheme(name, {
+    base: theme === 'high' ? 'hc-black' : theme === 'dark' ? 'vs-dark' : 'vs',
+    inherit: false,
+    rules: [
+      rule('', 'ink'),
+      rule('keyword', 'keyword', accessible || theme === 'high' ? 'bold' : undefined),
+      rule('string', 'string'),
+      rule('number', 'number'),
+      rule('comment', 'comment', 'italic'),
+      rule('type', 'ink'),
+      rule('function', 'function'),
+      rule('tag', 'keyword'),
+      rule('attribute.name', 'function'),
+      rule('delimiter', 'ink'),
+    ],
+    colors: {
+      'editor.background': color('canvas'),
+      'editor.foreground': color('ink'),
+      'editorGutter.background': color('canvas'),
+      'editorLineNumber.foreground': color('line-number'),
+      'editorLineNumber.activeForeground': color('ink'),
+      'editorLineNumber.dimmedForeground': color('line-number'),
+      'editor.lineHighlightBackground': color('current-line'),
+      'editor.lineHighlightBorder': color('current-line'),
+      'editorCursor.foreground': color('ink'),
+      'editor.placeholder.foreground': color('muted'),
+      'editor.selectionBackground': color('selection'),
+      'editor.selectionForeground': color('on-selection'),
+      'editor.inactiveSelectionBackground': color('selection'),
+      'editor.selectionHighlightBackground': color('current-line'),
+      'editor.selectionHighlightBorder': color('focus'),
+      'editor.wordHighlightBackground': color('current-line'),
+      'editor.wordHighlightBorder': color('edge'),
+      'editor.wordHighlightStrongBackground': color('current-line'),
+      'editor.wordHighlightStrongBorder': color('edge'),
+      'editor.findMatchBackground': color('selection'),
+      'editor.findMatchForeground': color('on-selection'),
+      'editor.findMatchBorder': color('focus'),
+      'editor.findMatchHighlightBackground': color('current-line'),
+      'editor.findMatchHighlightForeground': color('ink'),
+      'editor.findMatchHighlightBorder': color('edge'),
+      'editorBracketMatch.background': color('current-line'),
+      'editorBracketMatch.border': color('edge'),
+      'editorBracketHighlight.foreground1': color('ink'),
+      'editorBracketHighlight.foreground2': color('ink'),
+      'editorBracketHighlight.foreground3': color('ink'),
+      'editorBracketHighlight.foreground4': color('ink'),
+      'editorBracketHighlight.foreground5': color('ink'),
+      'editorBracketHighlight.foreground6': color('ink'),
+      'editorBracketHighlight.unexpectedBracket.foreground': color('error'),
+      'editorError.foreground': color('error'),
+      'editorWarning.foreground': color('warning'),
+      'editorInfo.foreground': color('function'),
+      'editorWidget.background': color('panel'),
+      'editorWidget.foreground': color('ink'),
+      'editorWidget.border': color('edge'),
+      'editorHoverWidget.background': color('panel'),
+      'editorHoverWidget.foreground': color('ink'),
+      'editorHoverWidget.border': color('edge'),
+      'editorSuggestWidget.background': color('panel'),
+      'editorSuggestWidget.border': color('edge'),
+      'editorSuggestWidget.foreground': color('ink'),
+      'editorSuggestWidget.highlightForeground': color('function'),
+      'editorSuggestWidget.selectedBackground': color('selected'),
+      'editorSuggestWidget.selectedForeground': color('on-selected'),
+      'editorSuggestWidget.selectedIconForeground': color('on-selected'),
+      'editorSuggestWidget.focusHighlightForeground': color('on-selected'),
+      'input.background': color('panel'),
+      'input.foreground': color('ink'),
+      'input.placeholderForeground': color('muted'),
+      'input.border': color('edge'),
+      'focusBorder': color('focus'),
+      'list.focusOutline': color('edge'),
+      'list.hoverBackground': color('hover'),
+      'list.hoverForeground': color('ink'),
+      'scrollbarSlider.background': color('edge'),
+      'scrollbarSlider.hoverBackground': color('focus'),
+      'scrollbarSlider.activeBackground': color('focus'),
+    },
+  });
+}
