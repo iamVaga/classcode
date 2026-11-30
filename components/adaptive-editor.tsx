@@ -147,11 +147,19 @@ export default function AdaptiveEditor({errorLine,editorTheme,accessibleSyntax,o
  }} key={attempt} onMount={(editor,monaco)=>{
   decorations.current=editor.createDecorationsCollection();
   const current=editor.createDecorationsCollection();
+  const selection=editor.createDecorationsCollection();
   function mark(line:number){
    current.set([{range:new monaco.Range(line,1,line,1),options:{linesDecorationsClassName:'compiler-monaco-current'}}]);
   }
   mark(editor.getPosition()?.lineNumber??1);
   editor.onDidChangeCursorPosition(event=>mark(event.position.lineNumber));
+  // Monaco applies its selection text color automatically in its built-in high-contrast themes.
+  // Use the same foreground on selected spans in the light and dark palettes too.
+  editor.onDidChangeCursorSelection(event=>{
+   selection.set([event.selection,...event.secondarySelections]
+    .filter(range=>!range.isEmpty())
+    .map(range=>({range,options:{inlineClassName:'compiler-monaco-selection'}})));
+  });
   setLoaded(true);
   props.onMount?.(editor,monaco);
  }} loading={<div className="editor-loading"><span className="loading-orbit"/><strong>Opening your editor…</strong><small>On a slow connection, a lightweight editor will appear automatically.</small><button onClick={()=>setFallback(true)}>Start typing now</button></div>}/>

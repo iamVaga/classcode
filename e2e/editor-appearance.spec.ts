@@ -39,7 +39,7 @@ test('full editor switches palettes and keeps selected text readable', async ({p
     await line.click();
     await page.keyboard.press('Home');
     await page.keyboard.press('Shift+End');
-    const selected = monaco.locator('.inline-selected-text').first();
+    const selected = monaco.locator('.compiler-monaco-selection').first();
     const fill = monaco.locator('.selected-text').first();
     await expect(selected).toContainText('Draw a number');
     expect(await contrast(selected, ['color', 'background-color'], fill)).toBeGreaterThanOrEqual(theme === 'high' ? 7 : 4.5);

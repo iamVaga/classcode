@@ -163,6 +163,7 @@
 .compiler-monaco-current { border-inline-start: 3px solid var(--cc-focus); }
 .compiler-monaco-error { color: var(--cc-error); border-inline-start: 3px dashed var(--cc-error); }
 .compiler-monaco-error::after { padding-inline-start: 3px; font-weight: 800; content: "!"; }
+.spacious-ide[data-editor-theme] .compiler-monaco-selection { color: var(--cc-on-selection) !important; }
 .compiler-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .spacious-ide[data-editor-theme] .light-editor-surface,
